@@ -1,194 +1,670 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#101812">
-  <title>Змейка — Telegram Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root { color-scheme: dark; --bg:#101812; --panel:#19251c; --green:#7df58b; --muted:#a2b3a5; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; padding:22px 16px 30px; background:radial-gradient(circle at 50% 0%,#203526 0,#101812 48%); color:#f2fff3; font-family:Arial, sans-serif; display:flex; justify-content:center; }
-    .app { width:min(100%,480px); }
-    header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-    .brand { font-size:14px; letter-spacing:2px; color:var(--green); font-weight:800; }
-    .tag { color:var(--muted); font-size:12px; }
-    h1 { margin:8px 0 5px; font-size:32px; }
-    .subtitle { color:var(--muted); margin:0 0 20px; font-size:14px; }
-    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:14px; }
-    .stat { background:var(--panel); border:1px solid #2b3b2e; border-radius:14px; padding:12px 8px; text-align:center; }
-    .stat small { display:block; color:var(--muted); font-size:11px; margin-bottom:5px; }
-    .stat strong { font-size:21px; color:var(--green); }
-    .board-wrap { position:relative; background:#0b120d; border:1px solid #314735; border-radius:18px; padding:9px; box-shadow:0 14px 40px #0006; }
-    canvas { width:100%; display:block; aspect-ratio:1/1; border-radius:11px; background:#111c14; touch-action:none; }
-    .overlay { position:absolute; inset:9px; border-radius:11px; background:#08100bdc; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px; }
-    .overlay.hidden { display:none; }
-    .overlay h2 { font-size:26px; margin:0 0 9px; }
-    .overlay p { color:var(--muted); line-height:1.5; margin:0 0 18px; font-size:14px; }
-    button { border:0; border-radius:13px; padding:14px 20px; background:var(--green); color:#102014; font-size:15px; font-weight:800; cursor:pointer; }
-    button:active { transform:scale(.97); }
-    .controls { display:grid; grid-template-columns:repeat(3,58px); grid-template-rows:repeat(2,48px); gap:7px; justify-content:center; margin:17px auto 10px; }
-    .controls button { padding:0; background:#26372a; color:#eaffeb; font-size:21px; border:1px solid #3b5540; }
-    .controls .up { grid-column:2; grid-row:1; }
-    .controls .left { grid-column:1; grid-row:2; }
-    .controls .down { grid-column:2; grid-row:2; }
-    .controls .right { grid-column:3; grid-row:2; }
-    .hint { text-align:center; color:var(--muted); font-size:12px; line-height:1.5; }
-    .bottom { display:flex; gap:9px; margin-top:14px; }
-    .bottom button { flex:1; }
-    .bottom .secondary { background:#26372a; color:#eaffeb; border:1px solid #3b5540; }
-    @media (min-width:600px) { body { padding-top:34px; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101812">
+<title>Змейка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root {
+    --bg: #101812;
+    --panel: #19251c;
+    --green: #7df58b;
+    --muted: #a2b3a5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 22px 16px 30px;
+    background: radial-gradient(circle at 50% 0%, #203526, #101812 48%);
+    color: #f2fff3;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+}
+
+.app { width: min(100%, 480px); }
+
+header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.brand {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--green);
+    font-weight: 800;
+}
+
+.tag { color: var(--muted); font-size: 12px; }
+
+h1 { margin: 8px 0 5px; font-size: 32px; }
+
+.subtitle {
+    color: var(--muted);
+    margin: 0 0 20px;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+.stat {
+    background: var(--panel);
+    border: 1px solid #2b3b2e;
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+}
+
+.stat small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.stat strong { font-size: 21px; color: var(--green); }
+
+.board-wrap {
+    position: relative;
+    background: #0b120d;
+    border: 1px solid #314735;
+    border-radius: 18px;
+    padding: 9px;
+}
+
+canvas {
+    width: 100%;
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+    background: #111c14;
+    touch-action: none;
+}
+
+.overlay {
+    position: absolute;
+    inset: 9px;
+    border-radius: 11px;
+    background: #08100bdc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+}
+
+.overlay.hidden { display: none; }
+
+.overlay h2 { font-size: 26px; margin: 0 0 9px; }
+
+.overlay p {
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0 0 18px;
+    font-size: 14px;
+}
+
+button {
+    border: 0;
+    border-radius: 13px;
+    padding: 14px 20px;
+    background: var(--green);
+    color: #102014;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+button:active { transform: scale(.97); }
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, 58px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 7px;
+    justify-content: center;
+    margin: 17px auto 10px;
+}
+
+.controls button {
+    padding: 0;
+    background: #26372a;
+    color: #eaffeb;
+    font-size: 21px;
+    border: 1px solid #3b5540;
+}
+
+.up { grid-column: 2; grid-row: 1; }
+.left { grid-column: 1; grid-row: 2; }
+.down { grid-column: 2; grid-row: 2; }
+.right { grid-column: 3; grid-row: 2; }
+
+.hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.bottom {
+    display: flex;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.bottom button { flex: 1; }
+
+.bottom .secondary {
+    background: #26372a;
+    color: #eaffeb;
+    border: 1px solid #3b5540;
+}
+</style>
 </head>
+
 <body>
-  <main class="app">
-    <header><div class="brand">ARCADE / 01</div><div class="tag">MINI GAME</div></header>
-    <h1>Змейка<span style="color:var(--green)">.</span></h1>
-    <p class="subtitle">Собирай яблоки, расти и не кусай себя за хвост.</p>
+<main class="app">
 
-    <section class="stats">
-      <div class="stat"><small>СЧЁТ</small><strong id="score">0</strong></div>
-      <div class="stat"><small>УРОВЕНЬ</small><strong id="level">1</strong></div>
-      <div class="stat"><small>РЕКОРД</small><strong id="best">0</strong></div>
-    </section>
+<header>
+    <div class="brand">ARCADE / 01</div>
+    <div class="tag">MINI GAME</div>
+</header>
 
-    <div class="board-wrap">
-      <canvas id="game" width="420" height="420" aria-label="Игровое поле"></canvas>
-      <div class="overlay" id="overlay">
+<h1>Змейка<span style="color:var(--green)">.</span></h1>
+<p class="subtitle">Собирай яблоки, расти и не кусай себя за хвост.</p>
+
+<section class="stats">
+    <div class="stat">
+        <small>СЧЁТ</small>
+        <strong id="score">0</strong>
+    </div>
+    <div class="stat">
+        <small>УРОВЕНЬ</small>
+        <strong id="level">1</strong>
+    </div>
+    <div class="stat">
+        <small>РЕКОРД</small>
+        <strong id="best">0</strong>
+    </div>
+</section>
+
+<div class="board-wrap">
+    <canvas id="game" width="420" height="420"></canvas>
+
+    <div class="overlay" id="overlay">
         <h2 id="overlayTitle">Готов играть?</h2>
-        <p id="overlayText">Нажми кнопку, чтобы начать.<br>Собирай яблоки и избегай столкновений.</p>
+        <p id="overlayText">
+            Нажми кнопку, чтобы начать.<br>
+            Собирай яблоки и избегай столкновений.
+        </p>
         <button id="startBtn">Начать игру</button>
-      </div>
     </div>
+</div>
 
-    <div class="controls" aria-label="Управление">
-      <button class="up" data-dir="up">▲</button>
-      <button class="left" data-dir="left">◀</button>
-      <button class="down" data-dir="down">▼</button>
-      <button class="right" data-dir="right">▶</button>
-    </div>
-    <p class="hint">На компьютере: стрелки или WASD.<br>На телефоне: кнопки или свайпы по полю.</p>
-    <div class="bottom">
-      <button class="secondary" id="pauseBtn">Пауза</button>
-      <button id="restartBtn">Заново</button>
-    </div>
-  </main>
+<div class="controls">
+    <button class="up" data-dir="up">▲</button>
+    <button class="left" data-dir="left">◀</button>
+    <button class="down" data-dir="down">▼</button>
+    <button class="right" data-dir="right">▶</button>
+</div>
+
+<p class="hint">
+    На компьютере: стрелки или WASD.<br>
+    На телефоне: кнопки или свайпы по полю.
+</p>
+
+<div class="bottom">
+    <button class="secondary" id="pauseBtn">Пауза</button>
+    <button id="restartBtn">Заново</button>
+</div>
+
+</main>
+
 <script>
 (() => {
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#101812'); tg.setBackgroundColor('#101812'); } catch(e) {} }
 
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const size = 21, cell = 20;
-  const scoreEl = document.getElementById('score');
-  const levelEl = document.getElementById('level');
-  const bestEl = document.getElementById('best');
-  const overlay = document.getElementById('overlay');
-  const overlayTitle = document.getElementById('overlayTitle');
-  const overlayText = document.getElementById('overlayText');
-  const startBtn = document.getElementById('startBtn');
-  const pauseBtn = document.getElementById('pauseBtn');
+const tg = window.Telegram?.WebApp;
 
-  let snake, dir, nextDir, food, score, level, timer, running=false, paused=false;
-  let best = Number(localStorage.getItem('snakeBest') || 0);
-  bestEl.textContent = best;
+if (tg) {
+    tg.ready();
+    tg.expand();
+    try {
+        tg.setHeaderColor('#101812');
+        tg.setBackgroundColor('#101812');
+    } catch(e) {}
+}
 
-  function randomFood() {
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const size = 21;
+const cell = 20;
+
+const scoreEl = document.getElementById('score');
+const levelEl = document.getElementById('level');
+const bestEl = document.getElementById('best');
+
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlayTitle');
+const overlayText = document.getElementById('overlayText');
+
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+
+let snake;
+let dir;
+let nextDir;
+let food;
+
+let score = 0;
+let level = 1;
+
+let timer = null;
+
+let running = false;
+let paused = false;
+let gameOver = false;
+
+let best = Number(localStorage.getItem('snakeBest') || 0);
+
+bestEl.textContent = best;
+
+
+// Создание еды
+function randomFood() {
     let p;
-    do { p = {x:Math.floor(Math.random()*size), y:Math.floor(Math.random()*size)}; }
-    while (snake.some(s => s.x===p.x && s.y===p.y));
+
+    do {
+        p = {
+            x: Math.floor(Math.random() * size),
+            y: Math.floor(Math.random() * size)
+        };
+    } while (snake.some(s => s.x === p.x && s.y === p.y));
+
     return p;
-  }
-  function reset() {
+}
+
+
+// Полный сброс игры
+function reset() {
     clearInterval(timer);
-    snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
-    dir = {x:1,y:0}; nextDir = {x:1,y:0};
-    score=0; level=1; food=randomFood(); running=false; paused=false;
-    scoreEl.textContent=score; levelEl.textContent=level; pauseBtn.textContent='Пауза';
+    timer = null;
+
+    snake = [
+        {x: 10, y: 10},
+        {x: 9, y: 10},
+        {x: 8, y: 10}
+    ];
+
+    dir = {x: 1, y: 0};
+    nextDir = {x: 1, y: 0};
+
+    score = 0;
+    level = 1;
+
+    food = randomFood();
+
+    running = false;
+    paused = false;
+    gameOver = false;
+
+    scoreEl.textContent = score;
+    levelEl.textContent = level;
+
+    pauseBtn.textContent = 'Пауза';
+
     draw();
-  }
-  function draw() {
-    ctx.fillStyle='#111c14'; ctx.fillRect(0,0,420,420);
-    ctx.strokeStyle='#1b2b1e'; ctx.lineWidth=1;
-    for(let i=0;i<=size;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,420);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(420,i*cell);ctx.stroke();}
-    ctx.fillStyle='#ff6b65'; ctx.beginPath(); ctx.arc(food.x*cell+10,food.y*cell+10,7,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#7df58b';
-    snake.forEach((s,i)=>{ctx.beginPath();ctx.roundRect(s.x*cell+1,s.y*cell+1,18,18,5);ctx.fillStyle=i===0?'#b4ffb9':'#63d978';ctx.fill();});
-    const head=snake[0]; ctx.fillStyle='#102014';
-    if(dir.x!==0){ctx.fillRect(head.x*cell+(dir.x>0?13:5),head.y*cell+5,2,2);ctx.fillRect(head.x*cell+(dir.x>0?13:5),head.y*cell+13,2,2);}
-    else {ctx.fillRect(head.x*cell+5,head.y*cell+(dir.y>0?13:5),2,2);ctx.fillRect(head.x*cell+13,head.y*cell+(dir.y>0?13:5),2,2);}
-  }
-  function setSpeed() {
+}
+
+
+// Отрисовка поля
+function draw() {
+
+    ctx.fillStyle = '#111c14';
+    ctx.fillRect(0, 0, 420, 420);
+
+    ctx.strokeStyle = '#1b2b1e';
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= size; i++) {
+
+        ctx.beginPath();
+        ctx.moveTo(i * cell, 0);
+        ctx.lineTo(i * cell, 420);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i * cell);
+        ctx.lineTo(420, i * cell);
+        ctx.stroke();
+    }
+
+    // Еда
+    ctx.fillStyle = '#ff6b65';
+
+    ctx.beginPath();
+    ctx.arc(
+        food.x * cell + 10,
+        food.y * cell + 10,
+        7,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // Змейка
+    snake.forEach((s, i) => {
+
+        ctx.beginPath();
+
+        ctx.roundRect(
+            s.x * cell + 1,
+            s.y * cell + 1,
+            18,
+            18,
+            5
+        );
+
+        ctx.fillStyle = i === 0 ? '#b4ffb9' : '#63d978';
+
+        ctx.fill();
+    });
+}
+
+
+// Скорость игры
+function setSpeed() {
+
     clearInterval(timer);
-    timer=setInterval(tick, Math.max(65,165-(level-1)*12));
-  }
-  function start() {
-    if(running && paused){paused=false;pauseBtn.textContent='Пауза';setSpeed();return;}
-    if(running)return;
-    if(!snake)reset();
-    running=true;paused=false;overlay.classList.add('hidden');pauseBtn.textContent='Пауза';setSpeed();
-  }
-  function end() {
-    running=false;clearInterval(timer);
-    if(score>best){best=score;localStorage.setItem('snakeBest',best);bestEl.textContent=best;}
-    overlayTitle.textContent='Игра окончена';
-    overlayText.innerHTML=`Твой счёт: <b>${score}</b><br>Попробуй побить свой рекорд!`;
-    startBtn.textContent='Играть ещё';
+
+    const speed = Math.max(65, 165 - (level - 1) * 12);
+
+    timer = setInterval(tick, speed);
+}
+
+
+// Начало игры
+function start() {
+
+    // Если игра закончилась — полностью начинаем заново
+    if (gameOver) {
+        reset();
+    }
+
+    if (running) return;
+
+    running = true;
+    paused = false;
+
+    overlay.classList.add('hidden');
+
+    pauseBtn.textContent = 'Пауза';
+
+    setSpeed();
+}
+
+
+// Конец игры
+function end() {
+
+    running = false;
+    paused = false;
+    gameOver = true;
+
+    clearInterval(timer);
+    timer = null;
+
+    if (score > best) {
+        best = score;
+
+        localStorage.setItem('snakeBest', best);
+
+        bestEl.textContent = best;
+    }
+
+    overlayTitle.textContent = 'Игра окончена';
+
+    overlayText.innerHTML =
+        `Твой счёт: <b>${score}</b><br>Попробуй побить свой рекорд!`;
+
+    startBtn.textContent = 'Играть ещё';
+
     overlay.classList.remove('hidden');
-    if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-  }
-  function tick() {
-    dir=nextDir;
-    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-    const ate=head.x===food.x && head.y===food.y;
-    const body=ate?snake:snake.slice(0,-1);
-    if(head.x<0||head.y<0||head.x>=size||head.y>=size||body.some(s=>s.x===head.x&&s.y===head.y)){end();return;}
+
+    pauseBtn.textContent = 'Пауза';
+
+    if (tg?.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('error');
+    }
+}
+
+
+// Игровой цикл
+function tick() {
+
+    dir = nextDir;
+
+    const head = {
+        x: snake[0].x + dir.x,
+        y: snake[0].y + dir.y
+    };
+
+    const ate = head.x === food.x && head.y === food.y;
+
+    const body = ate ? snake : snake.slice(0, -1);
+
+    // Проверка столкновения со стеной или собой
+    if (
+        head.x < 0 ||
+        head.y < 0 ||
+        head.x >= size ||
+        head.y >= size ||
+        body.some(s => s.x === head.x && s.y === head.y)
+    ) {
+        end();
+        return;
+    }
+
     snake.unshift(head);
-    if(ate){
-      score+=10;level=Math.floor(score/50)+1;food=randomFood();
-      scoreEl.textContent=score;levelEl.textContent=level;
-      if(tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-      setSpeed();
-    } else snake.pop();
+
+    if (ate) {
+
+        score += 10;
+
+        level = Math.floor(score / 50) + 1;
+
+        food = randomFood();
+
+        scoreEl.textContent = score;
+        levelEl.textContent = level;
+
+        if (tg?.HapticFeedback) {
+            tg.HapticFeedback.impactOccurred('light');
+        }
+
+        setSpeed();
+
+    } else {
+        snake.pop();
+    }
+
     draw();
-  }
-  function change(d) {
-    const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-    const n=dirs[d]; if(!n)return;
-    if(n.x===-dir.x && n.y===-dir.y)return;
-    nextDir=n;
-    if(!running && !paused) start();
-  }
-  document.addEventListener('keydown',e=>{
-    const keys={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
-    if(keys[e.key]){e.preventDefault();change(keys[e.key]);}
-    if(e.key===' '){e.preventDefault();togglePause();}
-  });
-  document.querySelectorAll('[data-dir]').forEach(b=>{
-    b.addEventListener('click',()=>change(b.dataset.dir));
-    b.addEventListener('touchstart',e=>{e.preventDefault();change(b.dataset.dir);},{passive:false});
-  });
-  let touchStart=null;
-  canvas.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};},{passive:true});
-  canvas.addEventListener('touchend',e=>{
-    if(!touchStart)return;const t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;
-    if(Math.max(Math.abs(dx),Math.abs(dy))>20)change(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
-    touchStart=null;
-  },{passive:true});
-  function togglePause(){
-    if(!running&&!paused)return;
-    if(paused){start();return;}
-    paused=true;running=false;clearInterval(timer);pauseBtn.textContent='Продолжить';
-    overlayTitle.textContent='Пауза';overlayText.textContent='Передохни немного — змейка подождёт.';
-    startBtn.textContent='Продолжить';overlay.classList.remove('hidden');
-  }
-  startBtn.addEventListener('click',start);
-  pauseBtn.addEventListener('click',togglePause);
-  document.getElementById('restartBtn').addEventListener('click',()=>{reset();overlayTitle.textContent='Готов играть?';overlayText.innerHTML='Нажми кнопку, чтобы начать.<br>Собирай яблоки и избегай столкновений.';startBtn.textContent='Начать игру';overlay.classList.remove('hidden');});
-  reset();
+}
+
+
+// Управление
+function change(d) {
+
+    const dirs = {
+        up: {x: 0, y: -1},
+        down: {x: 0, y: 1},
+        left: {x: -1, y: 0},
+        right: {x: 1, y: 0}
+    };
+
+    const n = dirs[d];
+
+    if (!n || gameOver) return;
+
+    if (n.x === -dir.x && n.y === -dir.y) return;
+
+    nextDir = n;
+
+    if (!running && !paused) {
+        start();
+    }
+}
+
+
+// Клавиатура
+document.addEventListener('keydown', e => {
+
+    const keys = {
+        ArrowUp: 'up',
+        w: 'up',
+        W: 'up',
+
+        ArrowDown: 'down',
+        s: 'down',
+        S: 'down',
+
+        ArrowLeft: 'left',
+        a: 'left',
+        A: 'left',
+
+        ArrowRight: 'right',
+        d: 'right',
+        D: 'right'
+    };
+
+    if (keys[e.key]) {
+        e.preventDefault();
+        change(keys[e.key]);
+    }
+
+    if (e.key === ' ') {
+        e.preventDefault();
+        togglePause();
+    }
+});
+
+
+// Кнопки телефона
+document.querySelectorAll('[data-dir]').forEach(button => {
+
+    button.addEventListener('click', () => {
+        change(button.dataset.dir);
+    });
+
+});
+
+
+// Свайпы
+let touchStart = null;
+
+canvas.addEventListener('touchstart', e => {
+
+    const t = e.changedTouches[0];
+
+    touchStart = {
+        x: t.clientX,
+        y: t.clientY
+    };
+
+}, {passive: true});
+
+
+canvas.addEventListener('touchend', e => {
+
+    if (!touchStart) return;
+
+    const t = e.changedTouches[0];
+
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) {
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+            change(dx > 0 ? 'right' : 'left');
+        } else {
+            change(dy > 0 ? 'down' : 'up');
+        }
+    }
+
+    touchStart = null;
+
+}, {passive: true});
+
+
+// Пауза
+function togglePause() {
+
+    if (gameOver || !running && !paused) return;
+
+    if (paused) {
+        start();
+        return;
+    }
+
+    paused = true;
+    running = false;
+
+    clearInterval(timer);
+    timer = null;
+
+    pauseBtn.textContent = 'Продолжить';
+
+    overlayTitle.textContent = 'Пауза';
+    overlayText.textContent = 'Передохни немного — змейка подождёт.';
+
+    startBtn.textContent = 'Продолжить';
+
+    overlay.classList.remove('hidden');
+}
+
+
+// Кнопки меню
+startBtn.addEventListener('click', start);
+
+pauseBtn.addEventListener('click', togglePause);
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+
+    reset();
+
+    overlayTitle.textContent = 'Готов играть?';
+
+    overlayText.innerHTML =
+        'Нажми кнопку, чтобы начать.<br>Собирай яблоки и избегай столкновений.';
+
+    startBtn.textContent = 'Начать игру';
+
+    overlay.classList.remove('hidden');
+});
+
+
+// Первоначальная загрузка
+reset();
+
 })();
 </script>
+
 </body>
 </html>
